@@ -1,0 +1,50 @@
+import pandas as pd
+import numpy as np
+Autonomies = {1:{"name": "Polestar6", "range": 420},2:{"name": "Polestar Precept", "range": 359}}    #Création d'un dictionnaire pour éviter de devoir modifier                                                                                          # la fonction à chaque changement de donnée
+Excel_file = "Polestar_input_data.xlsx"      #Centraliser l'accès à l'excel dans une variable
+
+def data_charging():
+    try:
+        db_CityInfo = pd.read_excel(Excel_file,sheet_name= 'CityInfo', index_col =0)
+ # db = DataBase (fichier principale de la lecture de l'excel)
+        db_CountryGraph = pd.read_excel(Excel_file,sheet_name= 'CountryGraph', index_col =0)
+        db_data = db_CityInfo.iloc[:, :4]    #Extrait unniquement les 4 première colonnes qui ne sont pas directement lié aux valeurs des distances
+        db_distance = db_CityInfo.iloc[:, 4:] #Extrait toutes les autres valeurs (ce qui correspond à la matrice des distances de chaque pays
+        np.fill_diagonal(db_distance.values, 0)  #défini que chaque pays de la matrice de distance vaut 0 avec lui-même (diagonale)                                            # Car si on remplace le 0, cela serait une valeur or np.inf règle ce problème
+        available_country = (db_data['State'].unique())
+        return db_data,db_distance,db_CountryGraph,available_country
+
+    except FileNotFoundError:
+        print("--- Erreur ---")
+        print("Le fichier est introuvable")
+        return None
+
+def Car_Choice():               # Permettra de choisir le véhicule et enregistrer l'information de son autonomie pour plus tard
+    while True:
+        try:
+            car = int(input("Pour quelle voiture voulez-vous évaluer le trajet ? Entrez 1 pour Polestar 6. Entrez 2 pour Polestar Precept : "))
+
+            if car in Autonomies:
+                car_data = Autonomies[car]
+                print("Vous avez sélectionné le modèle",car_data["name"],"pour une autonomie de",car_data["range"],'kilomètres')
+                #Faire return
+                break
+            else:
+                print("Veuillez choisir 1 ou 2 uniquement")  #renvoie au premier if si choix != de 1 ou 2
+        except ValueError:      # Renvoie au premier if si valeur autre qu'un nombre
+            print("Veuillez entrez une donnée valable, choisissez 1 ou 2")
+
+
+def Country_Choice(df_data,available_country):
+    while True:
+        try:
+            print ("Voici les différents pays mis à votre disposition : ", available_country) #On affiche tout sur base du chargement des données
+            country = input("Quel pays voulez-vous sélectionner : ")
+            country = country.title()
+            return country   ''''#Continuer le code !!! '''''
+        except ValueError:
+            print()
+
+
+db_data,db_distance,db_CountryGraph,available_country = data_charging()  #appel pour la fonction !
+print(Country_Choice(db_data,available_country))
